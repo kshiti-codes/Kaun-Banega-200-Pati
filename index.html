@@ -51,9 +51,7 @@ const pt=a=>[100*Math.sin(a*Math.PI/180),-100*Math.cos(a*Math.PI/180)].join(" ")
 w.innerHTML=S.map((n,i)=>`<path d="M0 0L${pt(i*45-22.5)}A100 100 0 0 1 ${pt(i*45+22.5)}Z" fill="${n<0?"#ffbe0b":C[i%4]}"/><text transform="rotate(${i*45-90})" x="92" y="4" text-anchor="end" font-family="Hind,sans-serif" font-weight="700" font-size="${n<0?15:9}" fill="${n<0?"#4a0029":"#fff"}">${n<0?"💰 200€":P[n][0]}</text>`).join("")+'<circle r="12" fill="#fff4d6"/>';
 const j=S.indexOf(-1),R=(j+6)%8,win=S[R];
 const turn=d=>w.style.transform=`rotate(${d}deg)`;
-const end=360*6-j*45;
 const endWin=360*6-R*45;
-const endPre=endWin-45;
 function result(){
  const [n,e,t]=P[win];
  $("card").style.display="block";
@@ -75,10 +73,9 @@ go.onclick=()=>{
  try{localStorage.setItem("paisa2",JSON.stringify({order:S}))}catch(e){}
  for(let i=0,t=0;i<30;i++,t+=.05+i*.006)beep(220+(i%3)*80,t,.07);
  msg.textContent="Dhak dhak… dhak dhak… 🥁";
- w.style.transition="transform 6s cubic-bezier(.12,.6,.08,1)";turn(endPre);flap();
- setTimeout(()=>{msg.textContent="200€!!! MAA, MAIN AMEER HO GAYA! 🤑";[523,659,784,1047].forEach((f,i)=>beep(f,i*.15,.2))},6100);
- setTimeout(()=>{msg.textContent="Nahiiiiiiin! 😱 It’s still moving!";w.style.transition="transform 1.4s cubic-bezier(.6,0,.3,1)";turn(endWin);beep(150,0,.9)},7900);
- setTimeout(()=>{result();rain()},9400);
+ w.style.transition="transform 7s cubic-bezier(.15,.5,.2,1)";turn(endWin);flap();
+ setTimeout(()=>{msg.textContent="Ab bas thoda aur… 🤞"},4000);
+ setTimeout(()=>{result();rain();beep(150,0,.9)},7100);
 };
 </script>
 </body>
