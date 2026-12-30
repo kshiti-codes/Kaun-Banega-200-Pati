@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaun Banega 200€-pati?</title>
+<meta name="description" content="A Bollywood-style prank prize wheel. You spin once for a 200€ jackpot that always slips away to a silly consolation prize.">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Hind:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:#7a0c46;color:#fff4d6;font-family:Hind,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:420px;margin:auto;padding:16px}
+h1{font:400 clamp(2.4rem,11vw,3.4rem)/1 Modak,cursive;color:#ffbe0b;text-shadow:3px 3px 0 #00897b;margin:8px 0}
+.stage{position:relative;margin:28px auto 16px;width:min(100%,360px)}
+svg{width:100%;display:block;border-radius:50%;border:8px dotted #ffbe0b;box-sizing:border-box}
+#w{transform-origin:0 0}
+.pin{position:absolute;top:-16px;left:50%;margin-left:-18px;transform-origin:50% 0;border:18px solid transparent;border-top:36px solid #fff4d6;z-index:1;filter:drop-shadow(0 3px 0 #000)}
+button{font:400 1.8rem Modak,cursive;background:#ffbe0b;color:#4a0029;border:0;border-radius:40px;padding:8px 36px;box-shadow:0 5px 0 #00897b;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#msg{font-size:1.15rem;min-height:3em}
+#card{display:none;background:#fff4d6;color:#4a0029;border:5px double #d6006d;border-radius:12px;padding:12px;margin-top:12px}
+#card h2{font:400 2rem/1.1 Modak,cursive;margin:4px 0;color:#d6006d}
+.drop{position:fixed;top:-40px;font-size:28px;animation:f 3s linear forwards;pointer-events:none}
+@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kaun Banega 200€-pati?</h1>
+<p id="msg">Scanning your device… 🕵️</p>
+<div class="stage"><div class="pin"></div><svg viewBox="-100 -100 200 200" role="img" aria-label="Prize wheel"><g id="w"></g></svg></div>
+<button id="go" disabled>Ghuma de!</button>
+<div id="card" aria-live="polite"><h2></h2><p></p><small>One spin per customer. Mummy ki kasam. Screenshot this and send it to your sponsor.</small></div>
+</main>
+<script>
+const P=[
+["Moral Support","🫂","200 units of emotional support. Exchange rate to euros: zero."],
+["1 Samosa","🥟","One whole samosa. Chutney is extra and also not included."],
+["Dhol Wala","🥁","One drummer for your next bad decision. The drummer is me, tapping a lunchbox."],
+["Aunty Advice","👵","Free lifetime questions: “Beta, shaadi kab?” Non-refundable."],
+["Rain Dance","🌧️","A romantic rain song moment. Location: your own shower. Water bill: yours."],
+["Chai","☕","Half a cup of chai. The other half was a processing fee."],
+["Papad","🫓","One crispy papad. It broke on the way, just like your dreams of 200€."]];
+const C=["#d6006d","#00897b","#e85d04","#5a189a"];
+const get=()=>{try{return JSON.parse(localStorage.getItem("paisa2"))}catch(e){return null}};
+let saved=get();
+let S=saved?saved.order:[...P.keys()].sort(()=>Math.random()-.5);
+if(!saved)S.splice(Math.floor(Math.random()*8),0,-1);
+const $=i=>document.getElementById(i),w=$("w"),go=$("go"),msg=$("msg");
+const pt=a=>[100*Math.sin(a*Math.PI/180),-100*Math.cos(a*Math.PI/180)].join(" ");
+w.innerHTML=S.map((n,i)=>`<path d="M0 0L${pt(i*45-22.5)}A100 100 0 0 1 ${pt(i*45+22.5)}Z" fill="${n<0?"#ffbe0b":C[i%4]}"/><text transform="rotate(${i*45-90})" x="92" y="4" text-anchor="end" font-family="Hind,sans-serif" font-weight="700" font-size="${n<0?15:9}" fill="${n<0?"#4a0029":"#fff"}">${n<0?"💰 200€":P[n][0]}</text>`).join("")+'<circle r="12" fill="#fff4d6"/>';
+const j=S.indexOf(-1),win=S[(j+7)%8];
+const turn=d=>w.style.transform=`rotate(${d}deg)`;
+const end=360*6-j*45;
+function result(){
+ const [n,e,t]=P[win];
+ $("card").style.display="block";
+ $("card").querySelector("h2").textContent=e+" "+n+" "+e;
+ $("card").querySelector("p").textContent=t;
+ msg.textContent="Picture abhi baaki hai… but the paisa is not. 💔";
+ go.textContent="Bas, ho gaya";go.disabled=true;
+}
+const rain=()=>{for(let i=0;i<35;i++){const d=document.createElement("span");d.className="drop";d.textContent=["🌹","💃","🕺","🥟","✨"][i%5];d.style.left=Math.random()*95+"vw";d.style.animationDelay=Math.random()+"s";document.body.append(d);setTimeout(()=>d.remove(),4500)}};
+let ac;
+const beep=(f,t,l)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.06,s);g.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+l)};
+const pin=document.querySelector(".pin");
+function flap(){let last;const t0=performance.now();const f=now=>{const m=new DOMMatrix(getComputedStyle(w).transform),k=Math.floor((Math.atan2(m.b,m.a)*180/Math.PI+22.5+360)%360/45);if(last!==undefined&&k!==last)pin.animate([{transform:"rotate(-28deg)"},{transform:"rotate(0deg)"}],{duration:120,easing:"ease-out"});last=k;if(now-t0<9000)requestAnimationFrame(f)};requestAnimationFrame(f)}
+if(saved){turn(end+30);result()}
+else setTimeout(()=>{msg.textContent="IP detected: 420.69.DIL.SE 📡 Verdict: certified kanjoos-magnet. One spin only!";go.disabled=false},1800);
+go.onclick=()=>{
+ go.disabled=true;
+ try{ac=new AudioContext()}catch(e){}
+ try{localStorage.setItem("paisa2",JSON.stringify({order:S}))}catch(e){}
+ for(let i=0,t=0;i<30;i++,t+=.05+i*.006)beep(220+(i%3)*80,t,.07);
+ msg.textContent="Dhak dhak… dhak dhak… 🥁";
+ w.style.transition="transform 6s cubic-bezier(.12,.6,.08,1)";turn(end+18);flap();
+ setTimeout(()=>{msg.textContent="200€!!! MAA, MAIN AMEER HO GAYA! 🤑";[523,659,784,1047].forEach((f,i)=>beep(f,i*.15,.2))},6100);
+ setTimeout(()=>{msg.textContent="Nahiiiiiiin! 😱 It’s still moving!";w.style.transition="transform 1.4s cubic-bezier(.6,0,.3,1)";turn(end+30);beep(150,0,.9)},7900);
+ setTimeout(()=>{result();rain()},9400);
+};
+</script>
+</body>
+</html>
